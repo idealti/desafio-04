@@ -1,99 +1,77 @@
-# Desafio-04: Desenvolvimento de um Sistema de Gerenciamento de Tarefas usando Docker Compose
+Passo a passo do desenvolvimento
 
-### Objetivo: Criar um sistema simples de gerenciamento de tarefas (To-Do List) usando PHP, HTML, CSS, MySQL e Docker Compose.
+Configuração inicial
+Primeiro, segui o processo de criação da conexão com o MariaDB.
+Em seguida, executei o comando:
 
-### Requisitos:
+docker-compose up -d
 
-1. Crie um diretório chamado "todo-app" e coloque todos os arquivos do projeto dentro desse diretório.
 
-2. Crie um arquivo chamado "docker-compose.yml" no diretório raiz do projeto, com as seguintes configurações:
+para iniciar os containers.
+Depois, testei a conexão com o banco e acessei a aplicação em http://localhost:8080, obtendo sucesso.
 
-```yaml
-version: '3'
-services:
-  web:
-    image: php:apache
-    ports:
-      - "8080:80"
-    volumes:
-      - ./src:/var/www/html
-    depends_on:
-      - db
-  db:
-    image: mariadb
-    environment:
-      MYSQL_ROOT_PASSWORD: example_root_password
-      MYSQL_DATABASE: todo_db
-      MYSQL_USER: todo_user
-      MYSQL_PASSWORD: example_user_password
-    volumes:
-      - todo-data:/var/lib/mysql
-volumes:
-  todo-data:
-```
+Estrutura da aplicação
+Após a configuração inicial, criei os arquivos necessários para iniciar o projeto, começando pelo index.php.
 
-3. Crie uma pasta chamada "src" dentro do diretório "todo-app". Todos os arquivos PHP, HTML e CSS do projeto devem ser colocados dentro desta pasta.
+Montei a estrutura base da aplicação.
 
-4. Implemente o sistema de gerenciamento de tarefas dentro da pasta "src" de acordo com os requisitos mencionados anteriormente.
+Adiantei a parte do CSS para estilização.
 
-5. Certifique-se de que o arquivo de conexão com o banco de dados (por exemplo, "connection.php") esteja configurado para se conectar ao contêiner do banco de dados. Use as seguintes configurações de conexão:
+Usei JavaScript para capturar interações da tela (como checkboxes e edição dos cards).
 
-   ```php
-   <?php
-   $host = 'db';
-   $user = 'todo_user';
-   $password = 'example_user_password';
-   $database = 'todo_db';
-   
-   $conn = new mysqli($host, $user, $password, $database);
-   if ($conn->connect_error) {
-       die('Connection failed: ' . $conn->connect_error);
-   }
-   ```
+Utilizei a classe hidden para controlar a exibição de elementos.
 
-6. Certifique-se de que o arquivo "index.php" (ou página principal) esteja configurado como ponto de entrada do sistema e exiba a lista de tarefas e formulários para adicionar e editar tarefas.
+Implementei AJAX que foi usado no update para atualizar os cards finalizados.
 
-7. Teste o sistema localmente usando Docker Compose, execute o seguinte comando no terminal a partir do diretório "todo-app":
+Banco de dados
+Criei as tabelas principais:
 
-   ```
-   docker-compose up
-   ```
 
-   Isso criará os contêineres para o PHP com Apache e o banco de dados MariaDB. O sistema estará acessível em http://localhost:8080.
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
 
-8. Página de registro de usuários (campos: nome, e-mail e senha).
+CREATE TABLE tasks (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    title VARCHAR(255) NOT NULL,
+    description TEXT,
+    status ENUM('pendente', 'concluida') DEFAULT 'pendente',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
 
-9. Página de login para permitir que os usuários acessem o sistema.
+Essas tabelas são utilizadas para armazenar as informações da aplicação.
 
-10. Página principal após o login, onde o usuário pode adicionar, editar, excluir e marcar tarefas como concluídas.
+CRUD (Actions)
+Criei uma pasta chamada actions, responsável pelas operações CRUD.
 
-11. As tarefas devem ter pelo menos os seguintes campos: título, descrição, data de criação e status (pendente/concluída).
+Insert: capturei os valores dos inputs e inseri os dados no banco.
 
-12. As tarefas devem ser exibidas em uma lista, e o usuário deve poder ordenar a lista por data de criação ou por status.
+Delete: utilizei GET para recuperar o id da URL e excluir o card correspondente.
 
-13. O sistema deve ter validação de formulário tanto no registro quanto no login.
+Update: implementei uma lógica para capturar corretamente o id do card e evitar que todos fossem abertos para edição.
 
-14. Use MariaDb para armazenar os dados das tarefas e dos usuários.
+Criei um arquivo separado para atualizar o status das tarefas (finalizadas ou não).
 
-15. O sistema não precisa ter autenticação de usuário por meio de e-mail. Basta permitir que um usuário registrado faça login usando usuário e senha.
+Usei AJAX para enviar os valores ($id e $status) e realizar o update de forma dinâmica.
 
-16. O layout não precisa ser complexo, mas deve ser responsivo e ter uma aparência agradável.
+Autenticação (Login e Cadastro)
 
-### Observações:
+Criei a tela de login, validando os usuários registrados manualmente no banco de dados.
 
-- Certifique-se de que as configurações de conexão do banco de dados e do Docker Compose estejam corretas.
-- Verifique se o sistema está funcionando corretamente antes de enviar o projeto.
-- Você pode aplicar as mudanças que julgar necessário, apenas inclua as justificativas no seu **README.md**
-- Você pode utilizar **Symfony** com framework ou nos surpreender desenvolvendo com php puro.
-- Use o bootstrap se quiser.
-- Adoramos **easter eggs**;
-- Duração do teste: Recomendamos que você utilize aproximadamente 4 a 6 horas para completar o teste. No entanto, o limite de tempo não é estritamente aplicado.
+Desenvolvi um CSS específico para o login, que também foi reaproveitado na tela de cadastro, mantendo a consistência visual.
 
-### Instruções adicionais:
+A lógica de inserção do cadastro foi baseada no que já havia sido feito no index.php.
 
-1. Faça um fork deste repositório e desenvolva o projeto nele.
-2. Ao concluir, crie um Pull Request para a branch principal.
-3. Inclua um arquivo README.md com instruções claras sobre como executar o projeto usando o Docker Compose e qualquer outra informação relevante.
-4. Certifique-se de que o projeto está funcionando corretamente antes de enviar o Pull Request.
+![Tela de Cadastro](./src/img/cadastro.png)
+![Tela de Login](./src/img/login.png)
+![Tela de Tarefas](./src/img/principal.png)
 
-Boa sorte! Estamos ansiosos para ver suas habilidades de desenvolvimento e conhecimento em Docker em ação!
+
+👨‍💻 Autor
+
+Desenvolvido por Filipe Meneses Vieira
