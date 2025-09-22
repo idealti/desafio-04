@@ -1,7 +1,5 @@
 <?php
 
-namespace models;
-
 class User
 {
     private ?int $id;

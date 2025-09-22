@@ -1,5 +1,4 @@
 <?php
-require_once __DIR__ . '/../models/User.php';
 class AuthService{
     private UserRepository $repository;
     public function __construct(UserRepository $repository){
@@ -13,5 +12,14 @@ class AuthService{
         $hashedPassword = password_hash($password, PASSWORD_BCRYPT);
         $user = new User(null, $name, $email, $hashedPassword);
         return $this->repository->save($user);
+    }
+
+    public function login(string $email, string $password): User{
+        $user = $this->repository->findByEmail($email);
+
+        if(!$user || !password_verify($password, $user->getPassword())){
+            throw new Exception("Credenciais inválidas. Verifique o e-mail e a senha.");
+        }
+        return $user;
     }
 }
