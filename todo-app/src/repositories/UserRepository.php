@@ -2,8 +2,8 @@
 require_once __DIR__ . '/../models/User.php';
 class UserRepository {
     private mysqli $conn;
-    public function __construct(mysqli $connection) {
-        $this->conn = $connection;
+    public function __construct(mysqli $conn) {
+        $this->conn = $conn;
     }
 
     public function save(User $user): bool {
