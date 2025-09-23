@@ -12,13 +12,11 @@ class TaskService{
         return $this->repository->create($task);
     }
 
-    public function getUserTasks(int $userId, ?string $orderBy = null): array
-    {
+    public function getUserTasks(int $userId, ?string $orderBy = null): array{
         return $this->repository->findAllByUserId($userId, $orderBy ?? 'created_at DESC');
     }
 
-    public function toggleTaskStatus(int $taskId, int $userId): bool
-    {
+    public function toggleTaskStatus(int $taskId, int $userId): bool{
         $task = $this->repository->findById($taskId);
         if ($task && $task->getUserId() === $userId) {
             $newStatus = $task->getStatus() === 'pending' ? 'done' : 'pending';
