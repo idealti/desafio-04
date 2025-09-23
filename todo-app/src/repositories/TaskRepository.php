@@ -29,8 +29,7 @@ class TaskRepository{
         return $stmt->execute();
     }
 
-    public function findById(int $id): ?Task
-    {
+    public function findById(int $id): ?Task{
         $sql = "SELECT * FROM tasks WHERE id = ?";
         $stmt = $this->connection->prepare($sql);
         $stmt->bind_param('i', $id);
@@ -44,8 +43,7 @@ class TaskRepository{
         return null;
     }
 
-    public function delete(int $id): bool
-    {
+    public function delete(int $id): bool{
         $sql = "DELETE FROM tasks WHERE id = ?";
         $stmt = $this->connection->prepare($sql);
         $stmt->bind_param('i', $id);
